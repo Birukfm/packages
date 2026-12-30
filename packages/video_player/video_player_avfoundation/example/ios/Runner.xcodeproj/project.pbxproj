@@ -11,6 +11,7 @@
 		3300E9FC2F69AA5200842B27 /* TestClasses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3300E9FA2F69AA5200842B27 /* TestClasses.swift */; };
 		3300E9FD2F69AA5200842B27 /* VideoPlayerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3300E9FB2F69AA5200842B27 /* VideoPlayerTests.swift */; };
 		3300EA302F70B00100842B27 /* VideoPlayerErrorFormatterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3300EA312F70B00100842B27 /* VideoPlayerErrorFormatterTests.swift */; };
+		3300EA402F70B00200842B27 /* VideoPlayerErrorFormatterAdversarialTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3300EA412F70B00200842B27 /* VideoPlayerErrorFormatterAdversarialTests.swift */; };
 		3300EA1A2F69AB0B00842B27 /* VideoPlayerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3300EA152F69AB0B00842B27 /* VideoPlayerUITests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
@@ -57,6 +58,7 @@
 		3300E9FA2F69AA5200842B27 /* TestClasses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TestClasses.swift; path = ../../darwin/RunnerTests/TestClasses.swift; sourceTree = SOURCE_ROOT; };
 		3300E9FB2F69AA5200842B27 /* VideoPlayerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VideoPlayerTests.swift; path = ../../darwin/RunnerTests/VideoPlayerTests.swift; sourceTree = SOURCE_ROOT; };
 		3300EA312F70B00100842B27 /* VideoPlayerErrorFormatterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VideoPlayerErrorFormatterTests.swift; path = ../../darwin/RunnerTests/VideoPlayerErrorFormatterTests.swift; sourceTree = SOURCE_ROOT; };
+		3300EA412F70B00200842B27 /* VideoPlayerErrorFormatterAdversarialTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VideoPlayerErrorFormatterAdversarialTests.swift; path = ../../darwin/RunnerTests/VideoPlayerErrorFormatterAdversarialTests.swift; sourceTree = SOURCE_ROOT; };
 		3300EA022F69AA9500842B27 /* RunnerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3300EA152F69AB0B00842B27 /* VideoPlayerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPlayerUITests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -110,6 +112,7 @@
 				3300E9FA2F69AA5200842B27 /* TestClasses.swift */,
 				3300E9FB2F69AA5200842B27 /* VideoPlayerTests.swift */,
 				3300EA312F70B00100842B27 /* VideoPlayerErrorFormatterTests.swift */,
+				3300EA412F70B00200842B27 /* VideoPlayerErrorFormatterAdversarialTests.swift */,
 			);
 			path = RunnerTests;
 			sourceTree = "<group>";
@@ -354,6 +357,7 @@
 				3300E9FC2F69AA5200842B27 /* TestClasses.swift in Sources */,
 				3300E9FD2F69AA5200842B27 /* VideoPlayerTests.swift in Sources */,
 				3300EA302F70B00100842B27 /* VideoPlayerErrorFormatterTests.swift in Sources */,
+				3300EA402F70B00200842B27 /* VideoPlayerErrorFormatterAdversarialTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
