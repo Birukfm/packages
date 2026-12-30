@@ -1,3 +1,9 @@
+## 2.12.7
+
+* Improves video load failure messages with `NSError` domain and code, underlying
+  error details, and `AVPlayerItem` error log events. URL query parameters,
+  fragments, and credentials are redacted from those messages.
+
 ## 2.12.6
 
 * Fixes a deprecation warning when building with a macOS 14 or later deployment target.
