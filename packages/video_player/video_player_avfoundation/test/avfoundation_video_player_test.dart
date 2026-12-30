@@ -518,6 +518,83 @@ void main() {
           ]),
         );
       });
+
+      test(
+        'forwards detailed VideoError platform exceptions without rewriting the message',
+        () async {
+          const playerId = 1;
+          final (
+            AVFoundationVideoPlayer player,
+            _,
+            _,
+            StreamController<PlatformVideoEvent> streamController,
+          ) = setUpMockPlayerWithStream(
+            playerId: playerId,
+          );
+          const detailedMessage =
+              'Failed to load video: AVFoundationErrorDomain (-11800): Operation Stopped: '
+              'underlying CoreMediaErrorDomain (-12939): byte range and no content length';
+          final Future<void> expectation = expectLater(
+            player.videoEventsFor(playerId),
+            emitsError(
+              isA<PlatformException>()
+                  .having((PlatformException error) => error.code, 'code', 'VideoError')
+                  .having((PlatformException error) => error.message, 'message', detailedMessage),
+            ),
+          );
+          streamController.addError(
+            PlatformException(code: 'VideoError', message: detailedMessage),
+          );
+          await expectation;
+        },
+      );
+
+      test('forwards unicode and long VideoError messages unchanged', () async {
+        const playerId = 1;
+        final (
+          AVFoundationVideoPlayer player,
+          _,
+          _,
+          StreamController<PlatformVideoEvent> streamController,
+        ) = setUpMockPlayerWithStream(
+          playerId: playerId,
+        );
+        final unicodeMessage = 'Failed to load video: メディアエラー領域 (-7): 再生できません — ${'あ' * 2000}';
+        final Future<void> expectation = expectLater(
+          player.videoEventsFor(playerId),
+          emitsError(
+            isA<PlatformException>().having(
+              (PlatformException error) => error.message,
+              'message',
+              unicodeMessage,
+            ),
+          ),
+        );
+        streamController.addError(PlatformException(code: 'VideoError', message: unicodeMessage));
+        await expectation;
+      });
+
+      test('forwards empty VideoError messages as stream errors', () async {
+        const playerId = 1;
+        final (
+          AVFoundationVideoPlayer player,
+          _,
+          _,
+          StreamController<PlatformVideoEvent> streamController,
+        ) = setUpMockPlayerWithStream(
+          playerId: playerId,
+        );
+        final Future<void> expectation = expectLater(
+          player.videoEventsFor(playerId),
+          emitsError(
+            isA<PlatformException>()
+                .having((PlatformException error) => error.code, 'code', 'VideoError')
+                .having((PlatformException error) => error.message, 'message', ''),
+          ),
+        );
+        streamController.addError(PlatformException(code: 'VideoError', message: ''));
+        await expectation;
+      });
     });
 
     group('video tracks', () {

@@ -636,19 +636,10 @@ class VideoPlayer: NSObject {
     if case .failed(let trackError)? = player.currentItem?.asset.status(of: .tracks) {
       error = trackError
     }
-    let details = NSMutableOrderedSet(object: "Failed to load video")
-    let addToDetails: (String?) -> Void = { detail in
-      if let detail {
-        details.add(detail)
-      }
-    }
-    let underlyingError = (error as? NSError)?.userInfo[NSUnderlyingErrorKey] as? NSError
-    addToDetails(error?.localizedDescription)
-    addToDetails((error as? NSError)?.localizedFailureReason)
-    addToDetails(underlyingError?.localizedDescription)
-    addToDetails(underlyingError?.localizedFailureReason)
-    eventListener?.videoPlayerDidError(
-      withMessage: (details.array as! [String]).joined(separator: ": "))
+    let errorLogEvents = videoPlayerErrorLogEvents(from: player.currentItem?.errorLog())
+    let message = VideoPlayerErrorFormatter.failedToLoadVideoMessage(
+      error: error, errorLogEvents: errorLogEvents)
+    eventListener?.videoPlayerDidError(withMessage: message)
   }
 
   private func reportInitialized() async {
@@ -671,6 +662,18 @@ class VideoPlayer: NSObject {
     return convertCMTimeToMillis((try? await asset.load(.duration)) ?? .zero)
   }
 
+}
+
+/// Copies diagnostic fields from an AVFoundation error log.
+func videoPlayerErrorLogEvents(from errorLog: AVPlayerItemErrorLog?) -> [VideoPlayerErrorLogEvent] {
+  guard let errorLog else { return [] }
+  return errorLog.events.map { event in
+    VideoPlayerErrorLogEvent(
+      errorDomain: event.errorDomain,
+      errorStatusCode: event.errorStatusCode,
+      errorComment: event.errorComment,
+      uri: event.uri)
+  }
 }
 
 /// Converts a FourCharCode codec type to a human-readable string for display in the UI.

@@ -24,6 +24,8 @@
 		335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335BBD1A22A9A15E00E9071D /* GeneratedPluginRegistrant.swift */; };
 		33C53DEF2F3A6F65008AFBB3 /* TestClasses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33C53DED2F3A6F65008AFBB3 /* TestClasses.swift */; };
 		33C53DF02F3A6F65008AFBB3 /* VideoPlayerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33C53DEE2F3A6F65008AFBB3 /* VideoPlayerTests.swift */; };
+		33C53DF12F70B001008AFBB3 /* VideoPlayerErrorFormatterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33C53DF22F70B001008AFBB3 /* VideoPlayerErrorFormatterTests.swift */; };
+		33C53DF32F70B002008AFBB3 /* VideoPlayerErrorFormatterAdversarialTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33C53DF42F70B002008AFBB3 /* VideoPlayerErrorFormatterAdversarialTests.swift */; };
 		33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10F02044A3C60003C045 /* AppDelegate.swift */; };
 		33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F22044A3C60003C045 /* Assets.xcassets */; };
 		33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F42044A3C60003C045 /* MainMenu.xib */; };
@@ -67,6 +69,8 @@
 		335BBD1A22A9A15E00E9071D /* GeneratedPluginRegistrant.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GeneratedPluginRegistrant.swift; sourceTree = "<group>"; };
 		33C53DED2F3A6F65008AFBB3 /* TestClasses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TestClasses.swift; path = ../../darwin/RunnerTests/TestClasses.swift; sourceTree = SOURCE_ROOT; };
 		33C53DEE2F3A6F65008AFBB3 /* VideoPlayerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VideoPlayerTests.swift; path = ../../darwin/RunnerTests/VideoPlayerTests.swift; sourceTree = SOURCE_ROOT; };
+		33C53DF22F70B001008AFBB3 /* VideoPlayerErrorFormatterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VideoPlayerErrorFormatterTests.swift; path = ../../darwin/RunnerTests/VideoPlayerErrorFormatterTests.swift; sourceTree = SOURCE_ROOT; };
+		33C53DF42F70B002008AFBB3 /* VideoPlayerErrorFormatterAdversarialTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VideoPlayerErrorFormatterAdversarialTests.swift; path = ../../darwin/RunnerTests/VideoPlayerErrorFormatterAdversarialTests.swift; sourceTree = SOURCE_ROOT; };
 		33CC10ED2044A3C60003C045 /* video_player_avfoundation_example.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = video_player_avfoundation_example.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		33CC10F02044A3C60003C045 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		33CC10F22044A3C60003C045 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = Runner/Assets.xcassets; sourceTree = "<group>"; };
@@ -110,6 +114,8 @@
 			children = (
 				33C53DEE2F3A6F65008AFBB3 /* VideoPlayerTests.swift */,
 				33C53DED2F3A6F65008AFBB3 /* TestClasses.swift */,
+				33C53DF22F70B001008AFBB3 /* VideoPlayerErrorFormatterTests.swift */,
+				33C53DF42F70B002008AFBB3 /* VideoPlayerErrorFormatterAdversarialTests.swift */,
 			);
 			name = RunnerTests;
 			sourceTree = "<group>";
@@ -355,6 +361,8 @@
 			files = (
 				33C53DEF2F3A6F65008AFBB3 /* TestClasses.swift in Sources */,
 				33C53DF02F3A6F65008AFBB3 /* VideoPlayerTests.swift in Sources */,
+				33C53DF12F70B001008AFBB3 /* VideoPlayerErrorFormatterTests.swift in Sources */,
+				33C53DF32F70B002008AFBB3 /* VideoPlayerErrorFormatterAdversarialTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

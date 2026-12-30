@@ -4,7 +4,6 @@
 
 import AVFoundation
 import Testing
-
 @preconcurrency @testable import video_player_avfoundation
 
 #if os(iOS)
@@ -480,17 +479,56 @@ private let hlsAudioTestURI =
       options: CreationOptions(uri: "https://flutter.dev", httpHeaders: [:]))
     let player = try #require(videoPlayerPlugin.playersByIdentifier[identifiers.playerId])
 
-    await withCheckedContinuation { continuation in
+    let errorMessage = await withCheckedContinuation { continuation in
       // TODO(stuartmorgan): Update this test to instead use a mock listener, and add separate unit
       // tests of EventBridge.
       let eventSink: FlutterEventSink = { event in
-        if event is FlutterError {
-          continuation.resume()
+        if let flutterError = event as? FlutterError {
+          continuation.resume(returning: flutterError.message ?? "")
         }
       }
       (player.eventListener as? VideoEventsStreamHandler)?.onListen(
         withArguments: nil, sink: PigeonEventSink(eventSink))
     }
+
+    #expect(errorMessage.contains("Failed to load video"))
+    let item = try #require(player.player.currentItem)
+    if let error = item.error as NSError? {
+      #expect(errorMessage.contains("\(error.domain) (\(error.code))"))
+    }
+  }
+
+  @Test func failedLoadFormatsPlayerItemErrorAndLogWithoutLeakingQueryTokens() async throws {
+    let realObjectFactory = DefaultAVFactory()
+    let secretToken = "super-secret-token"
+    // Use a missing local file so this test does not depend on the network or a
+    // remote host remaining unreachable.
+    let missingFilePath =
+      NSTemporaryDirectory() + "video_player_missing_\(UUID().uuidString).mp4"
+    var components = URLComponents(
+      url: URL(fileURLWithPath: missingFilePath), resolvingAgainstBaseURL: false)
+    components?.queryItems = [URLQueryItem(name: "token", value: secretToken)]
+    let testURL = try #require(components?.url)
+    let player = VideoPlayer(
+      playerItem: playerItem(with: testURL, factory: realObjectFactory),
+      avFactory: realObjectFactory,
+      viewProvider: StubViewProvider())
+    let listener = StubEventListener()
+    let errorMessage = await withCheckedContinuation { continuation in
+      listener.onError = { message in continuation.resume(returning: message) }
+      Task { @MainActor in await player.setEventListener(listener) }
+    }
+
+    #expect(errorMessage.contains("Failed to load video"))
+    #expect(!errorMessage.contains(secretToken))
+    #expect(!errorMessage.contains("token="))
+    let item = try #require(player.player.currentItem)
+    let formatted = VideoPlayerErrorFormatter.failedToLoadVideoMessage(
+      error: item.error,
+      errorLogEvents: videoPlayerErrorLogEvents(from: item.errorLog()))
+    #expect(formatted.contains("Failed to load video"))
+    #expect(!formatted.contains(secretToken))
+    player.dispose()
   }
 
   @Test func updatePlayingStateShouldNotResetRate() async throws {

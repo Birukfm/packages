@@ -262,16 +262,22 @@ final class StubDisplayLinkFactory: DisplayLinkFactory {
 
 @MainActor final class StubEventListener: VideoEventListener {
   var onInitialized: (() -> Void)?
+  var onError: ((String) -> Void)?
   private(set) var initializationDuration: Int64 = 0
   private(set) var initializationSize: CGSize = .zero
+  private(set) var lastErrorMessage: String?
 
-  init(onInitialized: (() -> Void)? = nil) {
+  init(onInitialized: (() -> Void)? = nil, onError: ((String) -> Void)? = nil) {
     self.onInitialized = onInitialized
+    self.onError = onError
   }
 
   func videoPlayerDidComplete() {}
   func videoPlayerDidEndBuffering() {}
-  func videoPlayerDidError(withMessage errorMessage: String) {}
+  func videoPlayerDidError(withMessage errorMessage: String) {
+    lastErrorMessage = errorMessage
+    onError?(errorMessage)
+  }
   func videoPlayerDidInitialize(withDuration duration: Int64, size: CGSize) {
     onInitialized?()
     initializationDuration = duration
