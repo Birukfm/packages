@@ -23,7 +23,8 @@ struct VideoPlayerErrorLogEvent: Equatable {
 ///
 /// Messages include `NSError` domain and code, the underlying error chain, and
 /// `AVPlayerItem` error-log events. URLs are rewritten so query parameters,
-/// fragments, and user info are not included.
+/// fragments, and user info are not included. Credential assignments, bearer
+/// tokens, cookies, and cloud signing keys are also redacted.
 enum VideoPlayerErrorFormatter {
   /// Prefix used for every video load failure message.
   static let failedToLoadVideoPrefix = "Failed to load video"
@@ -52,10 +53,12 @@ enum VideoPlayerErrorFormatter {
     return details.joined(separator: ": ")
   }
 
-  /// Removes query parameters, fragments, and URL user info from `text`.
+  /// Removes URL secrets and credential material from `text`.
   static func redactSensitiveDetails(in text: String) -> String {
-    let withoutURLSecrets = redactURLs(in: text)
-    return redactTokenAssignments(in: withoutURLSecrets)
+    var redacted = redactURLs(in: text)
+    redacted = redactCredentialHeaders(in: redacted)
+    redacted = redactBearerTokens(in: redacted)
+    return redactTokenAssignments(in: redacted)
   }
 
   private static func appendErrorChain(_ error: NSError, to details: inout OrderedUniqueStrings) {
@@ -206,8 +209,50 @@ enum VideoPlayerErrorFormatter {
     return (urlText, trailing)
   }
 
+  private static func redactCredentialHeaders(in text: String) -> String {
+    return replaceMatches(
+      in: text,
+      expression: credentialHeaderExpression
+    ) { result, match in
+      guard match.numberOfRanges >= 2,
+        let keyRange = Range(match.range(at: 1), in: result)
+      else { return nil }
+      let key = String(result[keyRange])
+      return "\(key): <redacted>"
+    }
+  }
+
+  private static func redactBearerTokens(in text: String) -> String {
+    return replaceMatches(
+      in: text,
+      expression: bearerTokenExpression
+    ) { _, _ in
+      return "Bearer <redacted>"
+    }
+  }
+
   private static func redactTokenAssignments(in text: String) -> String {
-    guard let expression = tokenAssignmentExpression else { return text }
+    return replaceMatches(
+      in: text,
+      expression: tokenAssignmentExpression
+    ) { result, match in
+      guard match.numberOfRanges >= 3,
+        let keyRange = Range(match.range(at: 1), in: result),
+        let separatorRange = Range(match.range(at: 2), in: result)
+      else { return nil }
+      let key = String(result[keyRange])
+      let separator = String(result[separatorRange])
+      let spacer = separator == ":" ? " " : ""
+      return "\(key)\(separator)\(spacer)<redacted>"
+    }
+  }
+
+  private static func replaceMatches(
+    in text: String,
+    expression: NSRegularExpression?,
+    replacement: (String, NSTextCheckingResult) -> String?
+  ) -> String {
+    guard let expression else { return text }
     let nsText = text as NSString
     let matches = expression.matches(
       in: text, options: [], range: NSRange(location: 0, length: nsText.length))
@@ -215,12 +260,10 @@ enum VideoPlayerErrorFormatter {
 
     var result = text
     for match in matches.reversed() {
-      guard match.numberOfRanges >= 3,
-        let keyRange = Range(match.range(at: 1), in: result),
+      guard let replacementText = replacement(result, match),
         let fullRange = Range(match.range, in: result)
       else { continue }
-      let key = String(result[keyRange])
-      result.replaceSubrange(fullRange, with: "\(key)=<redacted>")
+      result.replaceSubrange(fullRange, with: replacementText)
     }
     return result
   }
@@ -238,9 +281,19 @@ enum VideoPlayerErrorFormatter {
     pattern: #"(?i)\b[a-z][a-z0-9+.-]*://[^\s<>"'\\]+"#,
     options: [])
 
+  private static let credentialHeaderExpression: NSRegularExpression? = try? NSRegularExpression(
+    pattern: #"(?i)\b(authorization|cookie|set-cookie)\s*:\s*([^\r\n]+)"#,
+    options: [])
+
+  private static let bearerTokenExpression: NSRegularExpression? = try? NSRegularExpression(
+    pattern: #"(?i)\bBearer\s+[A-Za-z0-9._\-+/=]+"#,
+    options: [])
+
+  // (?<![A-Za-z0-9]) lets underscore-prefixed keys such as refresh_token match,
+  // unlike \b which treats '_' as a word character.
   private static let tokenAssignmentExpression: NSRegularExpression? = try? NSRegularExpression(
     pattern:
-      #"(?i)\b(access_token|token|signature|sig|auth|authorization|api[_-]?key|password|passwd|secret)=([^&\s]+)"#,
+      #"(?i)(?<![A-Za-z0-9])(x-amz-security-token|x-amz-credential|x-amz-signature|awsaccesskeyid|key-pair-id|refresh[_-]?token|session[_-]?token|access[_-]?token|id[_-]?token|client[_-]?secret|api[_-]?key|authorization|password|passwd|secret|signature|session|token|auth|sig)\s*([=:])\s*([^\s&,;]+)"#,
     options: [])
 }
 

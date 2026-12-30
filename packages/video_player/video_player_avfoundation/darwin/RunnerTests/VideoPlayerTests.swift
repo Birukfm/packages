@@ -501,8 +501,14 @@ private let hlsAudioTestURI =
   @Test func failedLoadFormatsPlayerItemErrorAndLogWithoutLeakingQueryTokens() async throws {
     let realObjectFactory = DefaultAVFactory()
     let secretToken = "super-secret-token"
-    let failingURI = "https://flutter.dev/not-a-video.mp4?token=\(secretToken)"
-    let testURL = try #require(URL(string: failingURI))
+    // Use a missing local file so this test does not depend on the network or a
+    // remote host remaining unreachable.
+    let missingFilePath =
+      NSTemporaryDirectory() + "video_player_missing_\(UUID().uuidString).mp4"
+    var components = URLComponents(
+      url: URL(fileURLWithPath: missingFilePath), resolvingAgainstBaseURL: false)
+    components?.queryItems = [URLQueryItem(name: "token", value: secretToken)]
+    let testURL = try #require(components?.url)
     let player = VideoPlayer(
       playerItem: playerItem(with: testURL, factory: realObjectFactory),
       avFactory: realObjectFactory,
